@@ -45,9 +45,9 @@
 (define-language bytecode
   #:title	"Bytecode"
   #:compilers   `((value . ,bytecode->value))
-  #:printer	(lambda (bytecode port)
-                  (if (bytevector? bytecode)
-                      (put-bytevector port bytecode)
-                      (bytecode port)))
+  #:printer	(lambda (x port)
+                  (if (bytevector? (car x))
+                      (put-bytevector port (car x))
+                      ((car x) port)))
   #:reader      get-bytevector-all
   #:for-humans? #f)
