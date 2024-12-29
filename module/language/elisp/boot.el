@@ -63,7 +63,9 @@
                    (%funcall
                     (@ (guile) list)
                     'function
-                    (%funcall (@ (guile) cons*) 'lambda ',args ',body))
+                    (%funcall (@ (guile) cons*) 'lambda ',args
+                              (%funcall (@ (language elisp runtime) remove-lambda-declare)
+                                        ',name ',body nil)))
                    (%funcall (@ (guile) cdr) form))))))
 
 (eval-and-compile

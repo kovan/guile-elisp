@@ -51,6 +51,7 @@
             lexical-binding?
             set-lexical-binding-mode
             log!
+            remove-lambda-declare
             eval-elisp
             compile-elisp
             local-eval-elisp
@@ -252,6 +253,13 @@
 (define (compile-elisp form)
   (compile (compile form #:from 'elisp #:to 'bytecode)
            #:from 'bytecode #:to 'value))
+
+(define (remove-lambda-declare name body done)
+  (if (pair? body)
+      (filter (lambda (form)
+                (not (and (pair? form) (eq? 'declare (car form)))))
+              body)
+      body))
 
 (set-symbol-value! nil_ #nil)
 (set-symbol-value! t_ #t)
