@@ -20,6 +20,7 @@
 
 (define-module (language elisp runtime)
   #:use-module (ice-9 format)
+  #:use-module (ice-9 pretty-print)
   #:use-module ((system base compile)
                 #:select (compile))
   #:export (nil-value
@@ -51,6 +52,8 @@
             lexical-binding?
             set-lexical-binding-mode
             log!
+            guile-tracelog-write
+            guile-tracelog-print
             eval-elisp
             compile-elisp
             local-eval-elisp
@@ -283,3 +286,13 @@
              (define scheme-name
                (cons 'special-operator (lambda args body ...)))
              (set-symbol-function! 'name scheme-name)))))))
+
+(define %traceport (open-file "getrace.log" "w"))
+(define (guile-tracelog-write str)
+  (display str %traceport)
+  (force-output %traceport))
+
+(define (guile-tracelog-print str)
+  (pretty-print str %traceport)
+  (force-output %traceport))
+

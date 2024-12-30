@@ -36,6 +36,19 @@
 
 (defun omega () (omega))
 
+(defun guile-tracelog (p string &rest args)
+  (let* ((ap (lambda (fun &rest arguments)
+               (%funcall (@ (guile) apply)
+                         (@ (guile) apply)
+                         (%indirect-function function)
+                         arguments)))
+         (fmt (lambda (string args)
+                (ap (@ (guile) format) nil string args))))
+    (%funcall (if p
+                  (@ (language elisp runtime) guile-tracelog-print)
+                (@ (language elisp runtime) guile-tracelog-write))
+              (fmt string args))))
+
 (defmacro eval-and-compile (&rest body)
   `(progn
      (eval-when-compile ,@body)
@@ -107,6 +120,7 @@
        ,temp)))
 
 (defun interactive (&optional arg)
+  (guile-tracelog "interactive arg: ~s~%" arg)
   nil)
 
 (defmacro prog2 (form1 form2 &rest body)
