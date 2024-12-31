@@ -862,7 +862,6 @@
 ;;; Compile a single expression to TreeIL.
 
 (define (compile-expr-1 expr)
-  (guile-tracelog-write (format #f "Expr->TIL: ~a~%" expr))
   (let ((loc (location expr)))
     (cond
      ((symbol? expr)

@@ -54,6 +54,7 @@
             log!
             guile-tracelog-write
             guile-tracelog-print
+            guile-tracelog-set
             eval-elisp
             compile-elisp
             local-eval-elisp
@@ -287,12 +288,19 @@
                (cons 'special-operator (lambda args body ...)))
              (set-symbol-function! 'name scheme-name)))))))
 
+(define %traceflags #f)
 (define %traceport (open-file "getrace.log" "w"))
+
 (define (guile-tracelog-write str)
-  (display str %traceport)
-  (force-output %traceport))
+  (when %traceflags
+    (display str %traceport)
+    (force-output %traceport)))
 
 (define (guile-tracelog-print str)
-  (pretty-print str %traceport)
-  (force-output %traceport))
+  (when %traceflags
+    (pretty-print str %traceport)
+    (force-output %traceport)))
+
+(define (guile-tracelog-set flags)
+  (set! %traceflags flags))
 

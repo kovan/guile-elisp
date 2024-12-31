@@ -120,7 +120,6 @@
        ,temp)))
 
 (defun interactive (&optional arg)
-  (guile-tracelog "interactive arg: ~s~%" arg)
   nil)
 
 (defmacro prog2 (form1 form2 &rest body)
