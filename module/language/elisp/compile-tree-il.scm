@@ -242,7 +242,7 @@
        (guard lambda? (not intspec))
        (loop tail decls (cons 'interactive-form x) doc))
       ((,x . ,tail)
-       (guard lambda? (or (string? x) (lisp-string? x)) (not doc) (not (null? tail)))
+       (guard lambda? (or (string? x) (%lisp-string x)) (not doc) (not (null? tail)))
        (loop tail decls intspec x))
       (else
        (values (append-map parse-declaration decls)

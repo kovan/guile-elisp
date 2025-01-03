@@ -59,6 +59,7 @@
             compile-elisp
             local-eval-elisp
             make-lisp-string
+            %lisp-string
             lisp-string?)
   #:export-syntax (defspecial prim))
 
@@ -73,6 +74,7 @@
 (define make-lisp-string identity)
 (define lisp-string? string?)
 
+(define %lisp-string lisp-string?)
 ;;; Modules for the binding slots.
 ;;; Note: Naming those value-slot and/or function-slot clashes with the
 ;;; submodules of these names!
@@ -302,5 +304,12 @@
     (force-output %traceport)))
 
 (define (guile-tracelog-set flags)
+  (format (current-error-port) "--- guile-tracelog-set: ~s ~s~%" flags (lisp-string? flags))
+  (format (current-error-port) "--- guile-tracelog-set: ~s~%" lisp-string?)
+  (force-output (current-error-port))
+  ;(format (current-error-port) "--- guile-tracelog-set: ~s~%" stringp2)
+
   (set! %traceflags flags))
+
+(force-output (current-error-port))
 
