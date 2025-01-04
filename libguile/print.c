@@ -1306,6 +1306,89 @@ SCM_DEFINE (scm_get_print_state, "get-print-state", 1, 0, 0,
 }
 #undef FUNC_NAME
 
+/* debug-print support */
+void open_tracelog ();
+void write_tracelog (SCM str, int newline);
+
+int guile_tracelog = 0;
+FILE *tracelogfp = NULL;
+
+void open_tracelog ()
+{
+  if (!tracelogfp)
+    {
+      if (!(tracelogfp = fopen ("getrace.log", "w")))
+        {
+          exit(1);
+        }
+      fprintf(stderr, "GUILE TRACELOG OPEN\n");
+    }
+}
+
+void write_tracelog (SCM obj, int newline)
+{
+  // s_scm_object_to_string
+  //      char *str = scm_to_locale_string (object);
+
+  SCM buf = scm_string_to_utf8 (obj);
+  size_t len = scm_c_bytevector_length (buf);
+  fwrite (SCM_BYTEVECTOR_CONTENTS (buf), 1, len, tracelogfp);
+  if (newline)
+    {
+      fwrite ("\n", 1, 1, tracelogfp);
+    }
+  fflush (tracelogfp);
+}
+
+SCM_DEFINE (scm_c_guile_tracelog_set, "c-guile-tracelog-set", 1, 0, 0,
+            (SCM flags),
+	    "set traceflags, and maybe open tracelog\n")
+#define FUNC_NAME s_scm_guile_tracelog_set
+{
+  if (scm_is_eq (flags, SCM_BOOL_F))
+    {
+      guile_tracelog = 0;
+    }
+  else
+    {
+      open_tracelog ();
+      guile_tracelog = 1;
+    }
+  return SCM_BOOL_F;
+}
+#undef FUNC_NAME
+
+SCM_DEFINE (scm_c_guile_tracelog_write, "c-guile-tracelog-write", 1, 0, 0,
+            (SCM str),
+	    "write string to tracelog\n")
+#define FUNC_NAME s_scm_guile_tracelog_write
+{
+  if (guile_tracelog)
+    {
+      SCM_ASSERT (scm_is_string (str), str, SCM_ARG1, "c-guile-tracelog-write");
+      open_tracelog ();
+      write_tracelog (str, 0);
+    }
+  return SCM_BOOL_F;
+}
+#undef FUNC_NAME
+
+SCM_DEFINE (scm_c_guile_tracelog_writeln, "c-guile-tracelog-writeln", 1, 0, 0,
+            (SCM str),
+	    "write line to tracelog (adds newline)\n")
+#define FUNC_NAME s_scm_guile_tracelog_writeln
+{
+  if (guile_tracelog)
+    {
+      SCM_ASSERT (scm_is_string (str), str, SCM_ARG1, "c-guile-tracelog-writeln");
+      open_tracelog ();
+      write_tracelog (str, 1);
+    }
+  return SCM_BOOL_F;
+}
+#undef FUNC_NAME
+
+/***********************/
 
 
 void

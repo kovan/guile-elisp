@@ -291,25 +291,23 @@
              (set-symbol-function! 'name scheme-name)))))))
 
 (define %traceflags #f)
-(define %traceport (open-file "getrace.log" "w"))
+;(define %traceport (open-file "getrace.log" "w"))
 
-(define (guile-tracelog-write str)
+(define (guile-tracelog-write obj)
   (when %traceflags
-    (display str %traceport)
-    (force-output %traceport)))
+    ;(display str %traceport)
+    ;(force-output %traceport)
+    ;'(c-guile-tracelog-write (if (string? str) str (format #f "~a" str)))
+    (c-guile-tracelog-writeln (object->string obj))))
 
-(define (guile-tracelog-print str)
+(define (guile-tracelog-print obj)
   (when %traceflags
-    (pretty-print str %traceport)
-    (force-output %traceport)))
+    ;(pretty-print str %traceport)
+    ;(force-output %traceport)
+    ;'(c-guile-tracelog-write (if (string? str) str (format #f "~a" str)))
+    (c-guile-tracelog-writeln (object->string obj))))
 
 (define (guile-tracelog-set flags)
-  (format (current-error-port) "--- guile-tracelog-set: ~s ~s~%" flags (lisp-string? flags))
-  (format (current-error-port) "--- guile-tracelog-set: ~s~%" lisp-string?)
-  (force-output (current-error-port))
-  ;(format (current-error-port) "--- guile-tracelog-set: ~s~%" stringp2)
-
+  (c-guile-tracelog-set flags)
   (set! %traceflags flags))
-
-(force-output (current-error-port))
 
