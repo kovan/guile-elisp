@@ -58,6 +58,7 @@
             eval-elisp
             compile-elisp
             local-eval-elisp
+            %make-lisp-string
             make-lisp-string
             %lisp-string
             lisp-string?)
@@ -74,7 +75,12 @@
 (define make-lisp-string identity)
 (define lisp-string? string?)
 
-(define %lisp-string lisp-string?)
+(define %lisp-string
+  (lambda (str)
+    ((module-ref (resolve-module '(language elisp runtime)) 'lisp-string?) str)))
+(define %make-lisp-string
+  (lambda (str)
+    ((module-ref (resolve-module '(language elisp runtime)) 'make-lisp-string) str)))
 ;;; Modules for the binding slots.
 ;;; Note: Naming those value-slot and/or function-slot clashes with the
 ;;; submodules of these names!
