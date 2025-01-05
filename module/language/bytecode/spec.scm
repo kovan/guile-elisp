@@ -28,10 +28,10 @@
 
 (define (bytecode->value x e opts)
   (let ((thunk (load-thunk-from-memory
-                (if (bytevector? x)
-                    x
+                (if (bytevector? (car x))
+                    (car x)
                     (let ((port get-bv (open-bytevector-output-port)))
-                      (x port)
+                      ((car x) port)
                       (close-port port)
                       (get-bv))))))
     (if (eq? e (current-module))
