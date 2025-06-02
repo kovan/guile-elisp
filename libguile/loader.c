@@ -49,6 +49,7 @@
 #include "strings.h"
 #include "threads.h"
 #include "version.h"
+#include "vectors.h"
 
 #include "loader.h"
 
@@ -371,7 +372,7 @@ load_thunk_from_memory (char *data, size_t len, int is_read_only, SCM constants)
     ABORT ("object file too small");
 
   header = (Elf_Ehdr*) data;
-  
+
   if ((err_msg = check_elf_header (header)))
     {
       errno = 0;				  /* not an OS error */
